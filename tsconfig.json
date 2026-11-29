@@ -40,5 +40,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["dist", "node_modules", "src/**/*.test.ts"]
 }
