@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-// fridge item entitiy defined 
+// fridge item entitiy defined
 //units to be defined in the future
 export const FridgeItemSchema = z.object({
   id: z.string().uuid(),
@@ -15,12 +15,11 @@ export const FridgeItemSchema = z.object({
 
 // recipe ingredient entity defined
 export const RecipeIngredientSchema = z.object({
-  name: z.string().nonempty(), 
+  name: z.string().nonempty(),
   quantity: z.number().positive(),
   unit: z.string().nonempty(),
   size: z.enum(["small", "medium", "large"]).optional(),
 });
-
 
 export type RecipeIngredient = z.infer<typeof RecipeIngredientSchema>;
 export type FridgeItem = z.infer<typeof FridgeItemSchema>;
