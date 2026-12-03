@@ -17,7 +17,7 @@ const validItem = {
 const validIngredient = {
   name: "eggs",
   quantity: 6,
-  unit: "pieces",
+  unit: "piece",
   size: "medium",
 };
 
