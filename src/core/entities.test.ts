@@ -76,6 +76,14 @@ describe("FridgeItemSchema", () => {
     const result = FridgeItemSchema.safeParse({ ...validItem, size: "tiny" });
     expect(result.success).toBe(false);
   });
+  // unknown unit
+  it("rejects an unknown unit item", () => {
+    const result = FridgeItemSchema.safeParse({
+      ...validItem,
+      unit: "buckets",
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 // run tests for recipe ingredients
@@ -123,6 +131,14 @@ describe("RecipeIngredientSchema", () => {
     const result = RecipeIngredientSchema.safeParse({
       ...validIngredient,
       size: "tiny",
+    });
+    expect(result.success).toBe(false);
+  });
+  // unknown unit
+  it("rejects an unknown unit item", () => {
+    const result = RecipeIngredientSchema.safeParse({
+      ...validIngredient,
+      unit: "buckets",
     });
     expect(result.success).toBe(false);
   });
