@@ -7,7 +7,7 @@ const validItem = {
   name: "Onion",
   quantity: 5,
   unit: "kg",
-  category: "Vegetable",
+  category: "produce",
   addedAt: "2026-12-01",
   expiresAt: "2026-12-13",
   size: "medium",
@@ -81,6 +81,14 @@ describe("FridgeItemSchema", () => {
     const result = FridgeItemSchema.safeParse({
       ...validItem,
       unit: "buckets",
+    });
+    expect(result.success).toBe(false);
+  });
+  //reject unknown category
+  it("rejects an unknown category item", () => {
+    const result = FridgeItemSchema.safeParse({
+      ...validItem,
+      category: "technology",
     });
     expect(result.success).toBe(false);
   });
