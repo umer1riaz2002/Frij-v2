@@ -1,3 +1,4 @@
+//list of categories for fridge item
 export const CATEGORIES = [
   "dairy",
   "eggs",
