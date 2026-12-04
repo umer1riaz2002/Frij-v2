@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { UNITS } from "./units.js";
+import { CATEGORIES } from "./categories.js";
 
 // fridge item entitiy defined
 
@@ -12,7 +13,7 @@ export const FridgeItemSchema = z.object({
     .refine((value) => UNITS.some((unit) => unit.name === value), {
       message: "Invalid unit",
     }),
-  category: z.string().nonempty(),
+  category: z.enum(CATEGORIES),
   expiresAt: z.iso.date().optional(),
   addedAt: z.iso.date(),
   size: z.enum(["small", "medium", "large"]).optional(),
