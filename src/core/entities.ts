@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { UNITS } from "./units.js";
 import { CATEGORIES } from "./categories.js";
+import { SIZES } from "./sizes.js";
 
 // fridge item entitiy defined
 
@@ -16,7 +17,7 @@ export const FridgeItemSchema = z.object({
   category: z.enum(CATEGORIES),
   expiresAt: z.iso.date().optional(),
   addedAt: z.iso.date(),
-  size: z.enum(["small", "medium", "large"]).optional(),
+  size: z.enum(SIZES).optional(),
 });
 
 // recipe ingredient entity defined
@@ -28,7 +29,7 @@ export const RecipeIngredientSchema = z.object({
     .refine((value) => UNITS.some((unit) => unit.name === value), {
       message: "Invalid unit",
     }),
-  size: z.enum(["small", "medium", "large"]).optional(),
+  size: z.enum(SIZES).optional(),
 });
 
 export type RecipeIngredient = z.infer<typeof RecipeIngredientSchema>;
