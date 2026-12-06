@@ -1,4 +1,4 @@
-import { sqliteTable, real, text } from "drizzle-orm/sqlite-core";
+import { sqliteTable, integer, real, text } from "drizzle-orm/sqlite-core";
 import { CATEGORIES } from "../core/categories.js";
 import { SIZES } from "../core/sizes.js";
 
@@ -11,4 +11,11 @@ export const fridgeItems = sqliteTable("fridge_items", {
   size: text("size", { enum: SIZES }),
   expiresAt: text("expires_at"),
   addedAt: text("added_at").notNull(),
+});
+
+// snapshots of the fridge before save
+export const fridgeHistory = sqliteTable("fridge_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  savedAt: text("saved_at").notNull(),
+  items: text("items").notNull(),
 });
