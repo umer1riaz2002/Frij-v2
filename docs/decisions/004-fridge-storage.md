@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Context
 
-Fridge needs to perform safe saves, alter data overtime, and eventually move to a hosted database. 
+Fridge needs to perform safe saves, alter data overtime, and eventually move to a hosted database.
 
 ## Decision
 
