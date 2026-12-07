@@ -1,6 +1,5 @@
 # ADR-001: Recipes sourced via Claude
 
-Status: Accepted
 Date: 2026-11-30
 
 ## Context

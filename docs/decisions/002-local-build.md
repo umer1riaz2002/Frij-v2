@@ -1,6 +1,5 @@
 # ADR-002: Local build
 
-Status: Accepted
 Date: 2026-11-30
 
 ## Context
