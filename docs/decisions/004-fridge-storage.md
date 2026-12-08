@@ -1,4 +1,4 @@
-# ADR-003: Typical Weights
+# ADR-003: Fridge Storage
 
 Date: 2026-12-07
 
