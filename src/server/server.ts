@@ -8,6 +8,7 @@ import { CATEGORIES } from "../core/categories.js";
 import { SIZES } from "../core/sizes.js";
 import { cleanItem } from "../core/clean-item.js";
 import { addItem } from "../core/stack.js";
+import { removeItem } from "../core/remove.js";
 
 // create/open fridge database
 const store = new FridgeStore(getDbPath());
@@ -31,7 +32,7 @@ server.registerTool(
   }),
 );
 
-// tool: add food in fridge
+// tool: add item to fridge
 server.registerTool(
   // name claude calls
   "add_item",
@@ -71,6 +72,62 @@ server.registerTool(
       };
     }
   },
+);
+// tool: remove item from fridge
+server.registerTool(
+  // name claude calls
+  "remove_item",
+  {
+    title: "Remove item",
+    description:
+      "Remove an item from the fridge completely, e.g. when the user threw it out or finished it. Removes every batch unless expiresAt picks one batch.",
+    inputSchema: {
+      name: z.string().describe("Food name, e.g. milk"),
+      expiresAt: z.iso
+        .date()
+        .optional()
+        .describe("Only remove the batch with this expiry date, YYYY-MM-DD"),
+    },
+  },
+  async ({ name, expiresAt }) => {
+    const { remaining, removed } = removeItem(store.load(), name, expiresAt);
+    // no match
+    if (removed.length === 0) {
+      return {
+        content: [{ type: "text", text: `No ${name} found in the fridge.` }],
+        isError: true,
+      };
+    }
+    // save remaining and add
+    store.save(remaining);
+    const amounts = removed
+      .map((item) => `${item.quantity} ${item.unit}`)
+      .join(" + ");
+    // tell Claude what was removed
+    return {
+      content: [
+        { type: "text", text: `Removed ${amounts} ${removed[0]?.name}.` },
+      ],
+    };
+  },
+);
+
+// tool: undo last change
+server.registerTool(
+  "undo",
+  {
+    title: "Undo",
+    description:
+      "Undo the last change to the fridge (add, remove, or cook). Can be used again to go further back.",
+  },
+  async () => ({
+    content: [
+      {
+        type: "text",
+        text: store.undo() ? "Undid the last change." : "Nothing to undo.",
+      },
+    ],
+  }),
 );
 
 // Claude connect and communicate over stdio
