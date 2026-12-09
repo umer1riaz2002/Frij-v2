@@ -71,14 +71,14 @@ describe("cookRecipe", () => {
   });
 
   // unitKind mismatch
-  it("skips units it can't convert yet", () => {
+  it("asks Claude to convert when units don't match", () => {
     const result = cookRecipe(
       [eggs],
       [{ name: "egg", quantity: 100, unit: "g" }],
     );
     expect(result.items).toEqual([eggs]);
     expect(result.notes).toEqual([
-      "egg: can't convert g to the unit in the fridge yet",
+      "egg: the fridge has it in piece, not g. Convert the amount to piece (a best estimate) and call cook again for egg",
     ]);
   });
 

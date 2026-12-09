@@ -138,7 +138,7 @@ server.registerTool(
   {
     title: "I cooked this",
     description:
-      "Subtract a recipe's ingredients from the fridge after the user cooks it. Takes from the soonest-expiring batch first. Report anything missing or short.",
+      "Subtract a recipe's ingredients from the fridge after the user cooks it. Takes from the soonest-expiring batch first. Report anything missing or short. If an ingredient is stored in a different kind of unit (e.g. cups vs grams), convert it to a best estimate and call again for just that ingredient.",
     inputSchema: {
       ingredients: z
         .array(

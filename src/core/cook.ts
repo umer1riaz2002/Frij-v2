@@ -27,11 +27,16 @@ function useIngredient(
     );
   // missing item or unitKind mismatch
   if (batches.length === 0) {
-    const inFridge = findMatch(name, items).length > 0;
-    const note = inFridge
-      ? `${name}: can't convert ${unit.name} to the unit in the fridge yet`
-      : `${name}: not in the fridge`;
-    return { items, note };
+    const other = findMatch(name, items)[0];
+    // missing item
+    if (other === undefined) {
+      return { items, note: `${name}: not in the fridge` };
+    }
+    // present as different unitKind
+    return {
+      items,
+      note: `${name}: the fridge has it in ${other.unit}, not ${unit.name}. Convert the amount to ${other.unit} (a best estimate) and call cook again for ${name}`,
+    };
   }
 
   // required quantity
