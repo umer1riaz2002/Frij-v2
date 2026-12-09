@@ -9,6 +9,7 @@ import { SIZES } from "../core/sizes.js";
 import { cleanItem } from "../core/clean-item.js";
 import { addItem } from "../core/stack.js";
 import { removeItem } from "../core/remove.js";
+import { cookRecipe } from "../core/cook.js";
 
 // create/open fridge database
 const store = new FridgeStore(getDbPath());
@@ -128,6 +129,40 @@ server.registerTool(
       },
     ],
   }),
+);
+
+// tool: subtract ingredients used up in a recipe
+server.registerTool(
+  // name claude calls
+  "cook",
+  {
+    title: "I cooked this",
+    description:
+      "Subtract a recipe's ingredients from the fridge after the user cooks it. Takes from the soonest-expiring batch first. Report anything missing or short.",
+    inputSchema: {
+      ingredients: z
+        .array(
+          z.object({
+            name: z.string().describe("Ingredient name, e.g. milk"),
+            quantity: z.number().positive().describe("Amount used, e.g. 250"),
+            unit: z.string().describe("Unit, e.g. ml, g, cup or piece"),
+          }),
+        )
+        .describe("Every ingredient the recipe used"),
+    },
+  },
+  async ({ ingredients }) => {
+    // initial state
+    const before = store.load();
+    // changing state
+    const { items, notes } = cookRecipe(before, ingredients);
+    if (JSON.stringify(items) !== JSON.stringify(before)) {
+      store.save(items);
+    }
+    return {
+      content: [{ type: "text", text: notes.join("\n") }],
+    };
+  },
 );
 
 // Claude connect and communicate over stdio
