@@ -17,6 +17,8 @@ import {
 } from "../core/unit-mismatch.js";
 import { convertAmount } from "./spoonacular.js";
 import type { RecipeIngredient } from "../core/entities.js";
+import { normalizeName } from "../core/normalize.js";
+import { findUnit } from "../core/units.js";
 
 // create/open fridge database
 const store = new FridgeStore(getDbPath());
@@ -161,31 +163,52 @@ server.registerTool(
   async ({ ingredients }) => {
     // initial state
     const before = store.load();
-    // unit mismatch, spoonacular convert
+    // unitKind mismatch, saved rate or spoonacular
     const apiKey = process.env.SPOONACULAR_API_KEY;
     const converted: RecipeIngredient[] = [];
     const extraNotes: string[] = [];
     for (const ingredient of ingredients) {
       const kind = mismatchedKind(ingredient, before);
-      if (kind === undefined || apiKey === undefined) {
+      if (kind === undefined) {
         converted.push(ingredient);
         continue;
       }
+      // same lookup key for same ingredient and unitkinds
+      const food = normalizeName(ingredient.name);
+      const fromUnit = findUnit(ingredient.unit)?.name ?? ingredient.unit;
+      const toUnit = TARGETS[kind].spoonacular;
+      let rate = store.getRate(food, fromUnit, toUnit);
+      let source = "saved rate";
       try {
-        const amount = await convertAmount(
+        if (rate === undefined) {
+          // miss spoonacular and cache, claude converts
+          if (apiKey === undefined) {
+            converted.push(ingredient);
+            continue;
+          }
+          const amount = await convertAmount(
+            food,
+            ingredient.quantity,
+            fromUnit,
+            toUnit,
+            apiKey,
+          );
+          // normalize conversion rate to 1 unitKind before saving
+          rate = amount / ingredient.quantity;
+          store.saveRate(food, fromUnit, toUnit, rate);
+          source = "Spoonacular";
+        }
+        const result = convertedIngredient(
           ingredient.name,
-          ingredient.quantity,
-          ingredient.unit,
-          TARGETS[kind].spoonacular,
-          apiKey,
+          rate * ingredient.quantity,
+          kind,
         );
-        const result = convertedIngredient(ingredient.name, amount, kind);
         converted.push(result);
         extraNotes.push(
-          `${ingredient.name}: converted ${ingredient.quantity} ${ingredient.unit} to ${result.quantity} ${result.unit} (Spoonacular)`,
+          `${ingredient.name}: converted ${ingredient.quantity} ${ingredient.unit} to ${result.quantity} ${result.unit} (${source})`,
         );
       } catch (error) {
-        //  if spoonacular fail, claude converts
+        // request claude for conversion
         console.error("Spoonacular conversion failed:", error);
         converted.push(ingredient);
       }
