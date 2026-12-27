@@ -4,18 +4,18 @@ import {
   type BetterSQLite3Database,
 } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
-import { desc, eq, lt } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
 import { FridgeItemSchema, type FridgeItem } from "../core/entities.js";
-import { fridgeHistory, fridgeItems } from "./tables.js";
+import { and, desc, eq, lt } from "drizzle-orm";
+import { conversionRates, fridgeHistory, fridgeItems } from "./tables.js";
 
 // file path for drizzle
 const MIGRATIONS_FOLDER = fileURLToPath(
   new URL("../../drizzle", import.meta.url),
 );
 
-// how many snapshots to keep for undo
+// snapshot limit for undo
 const HISTORY_LIMIT = 20;
 
 // fridge store class
@@ -42,11 +42,11 @@ export class FridgeStore {
     });
   }
 
-  // write entries, after taking a snapshot of the current fridge for undo
+  // write entries after snapshot
   save(items: FridgeItem[]): void {
-    // check for invalid items
+    // check invalid items
     const checked = items.map((item) => FridgeItemSchema.parse(item));
-    // snapshot, replace and trim history together: all or nothing
+    // snapshot, del rows, write new
     this.db.transaction(() => {
       this.db
         .insert(fridgeHistory)
@@ -60,7 +60,7 @@ export class FridgeStore {
     });
   }
 
-  // put the fridge back to how it was before the last save
+  // revert to last save
   undo(): boolean {
     const latest = this.db
       .select()
@@ -72,9 +72,9 @@ export class FridgeStore {
     if (latest === undefined) {
       return false;
     }
-    // turn the saved text back into checked fridge items
+    // revert saved text back into valid fridge items
     const items = z.array(FridgeItemSchema).parse(JSON.parse(latest.items));
-    // restore the snapshot and remove it from the history together
+    // restore snapshot and remove from history
     this.db.transaction(() => {
       this.replaceItems(items);
       this.db
@@ -85,7 +85,40 @@ export class FridgeStore {
     return true;
   }
 
-  // del rows, insert new list (no snapshot, so undo can use it too)
+  // an already saved conversion rate
+  getRate(food: string, fromUnit: string, toUnit: string): number | undefined {
+    const row = this.db
+      .select({ rate: conversionRates.rate })
+      .from(conversionRates)
+      .where(
+        and(
+          eq(conversionRates.food, food),
+          eq(conversionRates.fromUnit, fromUnit),
+          eq(conversionRates.toUnit, toUnit),
+        ),
+      )
+      .get();
+    return row?.rate;
+  }
+
+  // saving a conversion rate
+  saveRate(food: string, fromUnit: string, toUnit: string, rate: number): void {
+    const savedAt = new Date().toISOString();
+    this.db
+      .insert(conversionRates)
+      .values({ food, fromUnit, toUnit, rate, savedAt })
+      .onConflictDoUpdate({
+        target: [
+          conversionRates.food,
+          conversionRates.fromUnit,
+          conversionRates.toUnit,
+        ],
+        set: { rate, savedAt },
+      })
+      .run();
+  }
+
+  // del rows, insert new list
   private replaceItems(items: FridgeItem[]): void {
     this.db.delete(fridgeItems).run();
     if (items.length > 0) {
@@ -93,7 +126,7 @@ export class FridgeStore {
     }
   }
 
-  // keep only the newest HISTORY_LIMIT snapshots
+  // keep only newest 20 snapshots
   private trimHistory(): void {
     const oldestKept = this.db
       .select({ id: fridgeHistory.id })

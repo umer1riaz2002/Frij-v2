@@ -78,4 +78,38 @@ describe("FridgeStore", () => {
     expect(() => store.save([eggs, eggs])).toThrow();
     expect(store.load()).toEqual([milk]);
   });
+  // conversion rates
+  // check no rate saved
+  it("has no rate before one is saved", () => {
+    const store = new FridgeStore(":memory:");
+    expect(store.getRate("flour", "cup", "grams")).toBeUndefined();
+  });
+  // save a rate
+  it("saves a rate and reads it back", () => {
+    const store = new FridgeStore(":memory:");
+    store.saveRate("flour", "cup", "grams", 125);
+    expect(store.getRate("flour", "cup", "grams")).toBe(125);
+  });
+  // unique rate for different units
+  it("keeps rates for different units apart", () => {
+    const store = new FridgeStore(":memory:");
+    store.saveRate("flour", "cup", "grams", 125);
+    expect(store.getRate("flour", "tbsp", "grams")).toBeUndefined();
+    expect(store.getRate("sugar", "cup", "grams")).toBeUndefined();
+  });
+  // change outdated rate
+  it("replaces an older rate for the same food and units", () => {
+    const store = new FridgeStore(":memory:");
+    store.saveRate("flour", "cup", "grams", 125);
+    store.saveRate("flour", "cup", "grams", 120);
+    expect(store.getRate("flour", "cup", "grams")).toBe(120);
+  });
+  // rate survives fridge save and undo
+  it("leaves rates alone when the fridge is saved or undone", () => {
+    const store = new FridgeStore(":memory:");
+    store.saveRate("flour", "cup", "grams", 125);
+    store.save([milk]);
+    store.undo();
+    expect(store.getRate("flour", "cup", "grams")).toBe(125);
+  });
 });
