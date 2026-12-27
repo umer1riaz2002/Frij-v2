@@ -15,6 +15,13 @@
       "when": 1796593091652,
       "tag": "0001_clammy_eternity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798413140284,
+      "tag": "0002_loving_captain_universe",
+      "breakpoints": true
     }
   ]
 }

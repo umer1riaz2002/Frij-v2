@@ -1,4 +1,10 @@
-import { sqliteTable, integer, real, text } from "drizzle-orm/sqlite-core";
+import {
+  sqliteTable,
+  integer,
+  real,
+  text,
+  primaryKey,
+} from "drizzle-orm/sqlite-core";
 import { CATEGORIES } from "../core/categories.js";
 import { SIZES } from "../core/sizes.js";
 
@@ -19,3 +25,19 @@ export const fridgeHistory = sqliteTable("fridge_history", {
   savedAt: text("saved_at").notNull(),
   items: text("items").notNull(),
 });
+
+// saved Spoonacular results
+export const conversionRates = sqliteTable(
+  "conversion_rates",
+  {
+    food: text("food").notNull(),
+    fromUnit: text("from_unit").notNull(),
+    toUnit: text("to_unit").notNull(),
+    rate: real("rate").notNull(),
+    savedAt: text("saved_at").notNull(),
+  },
+  // one rate per food + unit pair
+  (table) => [
+    primaryKey({ columns: [table.food, table.fromUnit, table.toUnit] }),
+  ],
+);
