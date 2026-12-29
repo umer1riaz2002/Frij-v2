@@ -32,5 +32,9 @@ export const RecipeIngredientSchema = z.object({
   size: z.enum(SIZES).optional(),
 });
 
+// grocery list item entity
+export const GroceryItemSchema = RecipeIngredientSchema.omit({ size: true });
+
 export type RecipeIngredient = z.infer<typeof RecipeIngredientSchema>;
 export type FridgeItem = z.infer<typeof FridgeItemSchema>;
+export type GroceryItem = z.infer<typeof GroceryItemSchema>;

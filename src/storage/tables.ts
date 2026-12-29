@@ -41,3 +41,14 @@ export const conversionRates = sqliteTable(
     primaryKey({ columns: [table.food, table.fromUnit, table.toUnit] }),
   ],
 );
+
+// grocery list, each row is an item and its quantity
+export const groceryItems = sqliteTable(
+  "grocery_items",
+  {
+    name: text("name").notNull(),
+    quantity: real("quantity").notNull(),
+    unit: text("unit").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.name, table.unit] })],
+);
