@@ -6,9 +6,19 @@ import {
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
-import { FridgeItemSchema, type FridgeItem } from "../core/entities.js";
+import {
+  FridgeItemSchema,
+  GroceryItemSchema,
+  type FridgeItem,
+  type GroceryItem,
+} from "../core/entities.js";
 import { and, desc, eq, lt } from "drizzle-orm";
-import { conversionRates, fridgeHistory, fridgeItems } from "./tables.js";
+import {
+  conversionRates,
+  fridgeHistory,
+  fridgeItems,
+  groceryItems,
+} from "./tables.js";
 
 // file path for drizzle
 const MIGRATIONS_FOLDER = fileURLToPath(
@@ -116,6 +126,23 @@ export class FridgeStore {
         set: { rate, savedAt },
       })
       .run();
+  }
+  
+    // read the grocery list
+  loadGroceries(): GroceryItem[] {
+    const rows = this.db.select().from(groceryItems).all();
+    return rows.map((row) => GroceryItemSchema.parse(row));
+  }
+
+  // replace the grocery list (checked first, all or nothing)
+  saveGroceries(list: GroceryItem[]): void {
+    const checked = list.map((item) => GroceryItemSchema.parse(item));
+    this.db.transaction(() => {
+      this.db.delete(groceryItems).run();
+      if (checked.length > 0) {
+        this.db.insert(groceryItems).values(checked).run();
+      }
+    });
   }
 
   // del rows, insert new list
