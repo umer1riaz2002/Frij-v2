@@ -127,8 +127,8 @@ export class FridgeStore {
       })
       .run();
   }
-  
-    // read the grocery list
+
+  // read the grocery list
   loadGroceries(): GroceryItem[] {
     const rows = this.db.select().from(groceryItems).all();
     return rows.map((row) => GroceryItemSchema.parse(row));

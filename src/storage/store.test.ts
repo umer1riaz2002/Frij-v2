@@ -112,12 +112,12 @@ describe("FridgeStore", () => {
     store.undo();
     expect(store.getRate("flour", "cup", "grams")).toBe(125);
   });
-    // create empty list
+  // create empty list
   it("starts with an empty grocery list", () => {
     const store = new FridgeStore(":memory:");
     expect(store.loadGroceries()).toEqual([]);
   });
-    // save and load
+  // save and load
   it("saves the grocery list and loads it back", () => {
     const store = new FridgeStore(":memory:");
     const list = [
@@ -127,7 +127,7 @@ describe("FridgeStore", () => {
     store.saveGroceries(list);
     expect(store.loadGroceries()).toEqual(list);
   });
-    // undo operation doesnt apply on grocery list
+  // undo operation doesnt apply on grocery list
   it("keeps the grocery list apart from the fridge", () => {
     const store = new FridgeStore(":memory:");
     store.saveGroceries([{ name: "butter", quantity: 200, unit: "g" }]);
