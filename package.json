@@ -1,8 +1,21 @@
 {
-  "name": "frij-v2",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "frij-mcp",
+  "version": "0.1.0",
+  "description": "Frij: a smarter fridge as a plugin for Claude :-)",
+  "bin": {
+    "frij-mcp": "dist/server/server.js"
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/umer1riaz2002/frij-v2.git"
+  },
   "type": "module",
   "scripts": {
     "test": "vitest run",
@@ -10,7 +23,8 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "start": "node dist/server/server.js"
+    "start": "node dist/server/server.js",
+    "prepublishOnly": "rm -rf dist && npm run build"
   },
   "keywords": [],
   "author": "",
