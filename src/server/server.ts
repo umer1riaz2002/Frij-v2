@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { FridgeStore } from "../storage/store.js";
@@ -56,7 +57,7 @@ async function convertMismatches(
     try {
       if (rate === undefined) {
         // miss both spoonacular and cache, claude converts
-        if (apiKey === undefined) {
+        if (!apiKey) {
           converted.push(ingredient);
           continue;
         }
